@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using LBoL.ConfigData;
+using LBoL.Presentation.Bullet;
 
 namespace LBoLEntitySideloader.ExtraFunc.GunHelpers
 {
@@ -40,7 +41,7 @@ namespace LBoLEntitySideloader.ExtraFunc.GunHelpers
                 return name;
 
             UnityEngine.Debug.LogWarning(
-                $"[GunNameID] Gun id {id} doesn't exist; falling back to '{FallbackGun}'. Check that the ID is correct and that the mod registering it has loaded.");
+                $"[GunNameID] Gun id {id} doesn't exist; falling back to '{FallbackGun}'. Check that the ID is correct and that the mod registering it (if any) has loaded.");
             return FallbackGun;
         }
     }

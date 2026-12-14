@@ -48,7 +48,7 @@ namespace LBoLEntitySideloader.ExtraFunc
         ///    type = Attack<br/>
         ///    ID = 50123101<br/>
         ///    0: Blue is a main color(0=Main Color, 1=Off-Color)<br/>
-        ///    1: Common(Basic= 0, Common= 1, Uncommon= 2, Rare= 2)<br/>
+        ///    1: Common(Basic= 0, Common= 1, Uncommon= 2, Rare= 3)<br/>
         ///    2: Blue(White= 1, Blue= 2, Black= 3, Red= 4, Green= 5, Colorless= 6, Multicolor= 9)<br/>
         ///    3: Card's cost (Unplayable, X-cost and Cost > 9 will return 9)<br/>
         ///    1: Attack(Attack = 1, Defense = 2, Skill = 3, Ability = 4, Teammate = 5)<br/>

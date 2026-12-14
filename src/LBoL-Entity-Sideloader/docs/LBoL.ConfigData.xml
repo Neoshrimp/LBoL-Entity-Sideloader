@@ -1,0 +1,485 @@
+<?xml version="1.0"?>
+<doc>
+  <assembly>
+    <name>LBoL.ConfigData</name>
+  </assembly>
+  <members>
+    <member name="P:LBoL.ConfigData.CardConfig.Id">
+      <summary>
+        Should be left blank since it's eventually set by CardTemplate's GetId() anyway.
+      </summary>
+    </member>
+    
+    <member name="P:LBoL.ConfigData.CardConfig.Index">
+      <summary>
+        <para>
+          Ordering in collection, library, etc.
+        </para>
+        <para>
+          Should call <see cref="M:LBoLEntitySideloader.ExtraFunc.CardIndexGenerator.GetUniqueIndex(LBoL.ConfigData.CardConfig)"/>
+          at the end of MakeConfig to derive it from the card's properties.
+        </para>
+        <para>
+          <see cref="T:LBoLEntitySideloader.TemplateSequenceTable"/> can also be used for simple numbering instead.
+        </para>
+      </summary>
+      <remarks>
+        Sideloader ensures every index is unique, although duplicates are not game-breaking.
+        Modded indexes are safe to start at 12000, though CardIndexGenerator defaults to 10,000,000, and can vary depending on other loaded mods.
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Order">
+      <summary>
+        default priority for reactors/handlers. Priority is used to set order of effects which trigger at the same time, for example, TurnStarted. Priority argument on reactors/handlers can be used instead.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.AutoPerform">
+      <summary>
+        perform visual effects on cast automatically? Only one card Expanding Border(Id:KuosanJiejie) has AutoPerform set to false.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Perform">
+      <summary>
+        Visual and audio effects performed when the card is played. An array of string arrays,
+        where each inner array describes one effect.
+      </summary>
+      <remarks>
+        <para>
+          How this works is somewhat convoluted. It is usually best to leave it empty and
+          perform effects in the card's Actions instead (TimeWalk is a good example).
+        </para>
+        <para>
+          Inner array layout: the first element is the effect type, the second is the effect
+          name, and the optional third is an extra property.
+        </para>
+        <list type="table">
+          <listheader>
+            <term>Type</term>
+            <description>Meaning</description>
+          </listheader>
+          <item>
+            <term>"1"</term>
+            <description>
+              Gun (attack effect). Name must come from GunConfig. Optional 3rd element:
+              occupationTime, the seconds the game is locked after the effect (float, e.g. "1.2").
+            </description>
+          </item>
+          <item>
+            <term>"2"</term>
+            <description>
+              Effect. Name must come from EffectConfig. Optional 3rd element: delay in seconds
+              before the effect (Sideloader only). Can be used for chaining effects. Can be a float.
+            </description>
+          </item>
+          <item>
+            <term>"3"</term>
+            <description>
+              Unit animation, e.g. "spell" or "idle". Optional 3rd
+              element: occupationTime.
+            </description>
+          </item>
+          <item>
+            <term>"4"</term>
+            <description>
+              SFX. Name must come from SfxConfig. Optional 3rd element: delay (Sideloader only).
+            </description>
+          </item>
+        </list>
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.GunName">
+      <summary>
+        Visual (usually danmaku) effect when the card is played. Has to be a GunConfig string Id. You may also use its number id instead by using <see cref="T:LBoLEntitySideloader.ExtraFunc.GunHelpers.GunNameID"/>.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.GunNameBurst">
+      <summary>
+        Different (stronger) visual effect when firepower exceed half of base dmg, card is upgraded or player is in Burst
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.DebugLevel">
+      <summary>
+        is the card being developed? Should always be 0 for card to appear in a run.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Revealable">
+      <summary>
+        Can the card be revealed in collection? Unless you want the player to encounter the card in a run before seeing it in the collection, this should be false.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.IsPooled">
+      <summary>
+        Can the card be found naturally in card rewards, in shops, or card gen? Cards like Yin-Yang orbs, Astrology and so on have this property set to false.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.HideMesuem">
+      <summary>
+        Is this card hidden in the collection? Yes this property's name is Mesuem.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.FindInBattle">
+      <summary>
+        Can this card be copied or randomly generated? Used by Vanish (Disposable) cards.
+      </summary>
+    </member>
+    <member name="P:LBoL.ConfigData.CardConfig.IsUpgradable">
+      <summary>
+        Can this card be upgraded? Usually false for status cards and misfortunes.
+      </summary>
+    </member>
+    <member name="P:LBoL.ConfigData.CardConfig.Rarity">
+      <summary>
+        Rarity of the card. Must be Common, Uncommon, or Rare. Will probably break if you put it anything else. Basic cards are a keyword instead of a rarity on cards.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Type">
+      <summary>
+        Type of the card between Attack, Defend, Skill, etc.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.TargetType">
+      <summary>
+        What is this card targeting? Which units are highlighted when you pull up the card. Also determines default attack actions.
+      </summary>
+    </member>
+    
+    <member name="P:LBoL.ConfigData.CardConfig.Colors">
+      <summary>
+        Colors of the card. Important for pooling rules: the card can only be found if the
+        player has a permanent source of every listed colour, regardless of the card's cost.
+      </summary>
+      <remarks>
+        <para>
+          Example: <c>new List&lt;ManaColor&gt;() { ManaColor.Red, ManaColor.Blue, ManaColor.White }</c>
+          makes the card Red, Blue and White.
+        </para>
+        <para>
+          An empty list (<c>new List&lt;ManaColor&gt;() { }</c>) means the card has no colour,
+          like Tools.
+        </para>
+        <para>
+          This is not the same as <c>ManaColor.Colorless</c>. A card with Colorless in its list
+          can't be found unless the player has a Colorless mana source (e.g. Magic Mallet).
+          Mixing is allowed: <c>{ Colorless, Red }</c> requires both Red and Colorless sources.
+        </para>
+        <para>
+          <c>ManaColor.Any</c> and <c>ManaColor.Philosophy</c> must never be used here and will
+          cause an error.
+        </para>
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.IsXCost">
+      <summary>
+        Does the card have <c>X</c> as a mana cost option?
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Cost">
+      <summary>
+        Mana cost of the card. Leave empty (<c>new ManaGroup()</c>) for 0 cost.
+      </summary>
+      <remarks>
+        Example: <c>new ManaGroup() { Any = 2, Red = 1, Blue = 2 }</c> represents <c>2RUU</c>.
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedCost">
+      <summary>
+        Mana cost after upgrading, if the upgrade changes the cost. Leave <c>null</c> if unchanged.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Kicker">
+      <summary>
+        Optional additional (Kicker) mana cost. Leave <c>null</c> if unused.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedKicker">
+      <summary>
+        Kicker mana cost after upgrading, if the upgrade changes it. Leave <c>null</c> if unchanged or unused.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.MoneyCost">
+      <summary>
+        How much money this card costs to play. Card becomes unplayable if you don't have the money. Leave <c>null</c> if it costs no money.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Damage">
+      <summary>
+        Base damage value if the card deals damage. Leave <c>null</c> otherwise.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedDamage">
+      <summary>
+        Damage value after upgrading. Leave <c>null</c> if the upgrade does not change damage.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Block">
+      <summary>
+        Base block value if the card grants block. Leave <c>null</c> otherwise.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedBlock">
+      <summary>
+        Block value after upgrading. Leave <c>null</c> if the upgrade does not change block.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Shield">
+      <summary>
+        Base barrier value if the card grants barrier. Leave <c>null</c> otherwise.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedShield">
+      <summary>
+        Barrier value after upgrading. Leave <c>null</c> if the upgrade does not change barrier.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Value1">
+      <summary>
+        General-purpose integer value that the card can use for its effect (for example, Impatience (RemiliaJizao) uses this to set the number of cards drawn). Leave <c>null</c> if unused.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedValue1">
+      <summary>
+        <see cref="P:LBoL.ConfigData.CardConfig.Value1"/> after upgrading. Leave <c>null</c> if the upgrade does not affect it.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Value2">
+      <summary>
+        Additional optional integer value for the card's effect, same as <see cref="P:LBoL.ConfigData.CardConfig.Value1"/>. Leave <c>null</c> if unused.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedValue2">
+      <summary>
+        <see cref="P:LBoL.ConfigData.CardConfig.Value2"/> after upgrading. Leave <c>null</c> if the upgrade does not affect it.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Mana">
+      <summary>
+        A <c>ManaGroup</c> used by the card's effect (for example, mana granted or a cost change). See Freefly as an example. Leave <c>null</c> if unused.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedMana">
+      <summary>
+        <see cref="P:LBoL.ConfigData.CardConfig.Mana"/> after upgrading. Leave <c>null</c> if the upgrade does not affect it.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Scry">
+      <summary>
+        Scry amount if the card scries. Leave <c>null</c> otherwise.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedScry">
+      <summary>
+        Scry amount after upgrading. Leave <c>null</c> if unchanged.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.ToolPlayableTimes">
+      <summary>
+        Number of times a Limited (Tool) card can be played. Referred to as <c>{DeckCounter}</c> in the card description. Leave <c>null</c> if unused.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Loyalty">
+      <summary>
+        Initial Unity value (used by Teammate/Friend cards). Leave <c>null</c> if not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedLoyalty">
+      <summary>
+        Initial Unity value after upgrading. Leave <c>null</c> if unchanged or not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.PassiveCost">
+      <summary>
+        Loyalty cost or gain for a Teammate card's passive ability. Leave <c>null</c> if not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedPassiveCost">
+      <summary>
+        <see cref="P:LBoL.ConfigData.CardConfig.PassiveCost"/> after upgrading. Leave <c>null</c> if unchanged or not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.ActiveCost">
+      <summary>
+        Loyalty cost for a Friend card's first active ability. Leave <c>null</c> if not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedActiveCost">
+      <summary>
+        <see cref="P:LBoL.ConfigData.CardConfig.ActiveCost"/> after upgrading. Leave <c>null</c> if unchanged or not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.ActiveCost2">
+      <summary>
+        Loyalty cost for a Friend card's second active ability. Leave <c>null</c> if not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedActiveCost2">
+      <summary>
+        <see cref="P:LBoL.ConfigData.CardConfig.ActiveCost2"/> after upgrading. Leave <c>null</c> if unchanged or not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UltimateCost">
+      <summary>
+        Loyalty cost for a Friend card's ultimate ability. Leave <c>null</c> if not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedUltimateCost">
+      <summary>
+        <see cref="P:LBoL.ConfigData.CardConfig.UltimateCost"/> after upgrading. Leave <c>null</c> if unchanged or not applicable.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Keywords">
+      <summary>
+        Keywords that directly affect how the card works, such as <c>Exile</c> or <c>Replenish</c>.
+        Multiple keywords can be combined with the <c>|</c> operator.
+      </summary>
+      <remarks>
+        Example: <c>Keyword.Replenish | Keyword.Exile | Keyword.Accuracy</c>.
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedKeywords">
+      <summary>
+        Keywords after upgrading.
+      </summary>
+      <remarks>
+        Unlike other upgraded properties, base card keywords must be respecified here if you want to keep them on the upgraded version. Some upgrades may remove or change negative keywords like <c>Exile</c>.
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.EmptyDescription">
+      <summary>
+        Does the card have no description? For example, some status cards do not have a description.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.RelativeKeyword">
+      <summary>
+        Keywords that do not have a direct mechanical effect on the card itself, but are relevant to what the card does (For example, a card that interacts with Exile, but does not exile itself. See Hourai's Sea of Trees (HuiyeAttack)), so they appear in the card's tooltip.
+      </summary>
+      <remarks>
+        Common keywords such as block, barrier, and scry are inferred automatically and do not need to be specified here.
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedRelativeKeyword">
+      <summary>
+        Tooltip keywords after upgrading. Must be respecified here if the upgraded card should keep or change its relative keywords.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.RelativeEffects">
+      <summary>
+        List of <c>StatusEffect</c> Ids relevant to the card's effect, such as <c>Firepower</c> or <c>TimeAuraSe</c> (Timepulse).
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedRelativeEffects">
+      <summary>
+        List of relevant <c>StatusEffect</c> Ids after upgrading. Base effects must be respecified here if they still apply.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.RelativeCards">
+      <summary>
+        List of card Ids created by or otherwise relevant to the card's effect, such as Queen of Yin-Yang Orb (<c>YinyangQueen</c>).
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradedRelativeCards">
+      <summary>
+        List of relevant card Ids for the upgraded version of the card. Base cards must be respecified here if they still apply.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Owner">
+      <summary>
+        Owner of the card (one of the playable characters). Leave <c>null</c> to make the card Neutral.
+      </summary>
+      <remarks>
+        <c>CardTemplate.VanillaCharNames</c> can be used to avoid typos.
+      </remarks>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Pack">
+      <summary>
+        Pack Id the card belongs to, if any. Leave <c>null</c> otherwise.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.ImageId">
+      <summary>
+        Optional custom image Id used to load the card artwork instead of the card's <see cref="P:LBoL.ConfigData.CardConfig.Id"/>. Can be used to also use an existing card's artwork by just writing that card's id. Leave <c>null</c> to use the default.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.UpgradeImageId">
+      <summary>
+        Optional custom image Id used for the upgraded card artwork. See CallFriends. Leave <c>null</c> to use the default.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Unfinished">
+      <summary>
+        Should the card display the "Unfinished" disclaimer on its card image?
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.Illustrator">
+      <summary>
+        Name of the card's artist.
+      </summary>
+    </member>
+
+    <member name="P:LBoL.ConfigData.CardConfig.SubIllustrator">
+      <summary>
+        List of sub-artist names. These names are used as key suffixes when card images are cached in the <c>ResourcesHelper.CardImages</c> dictionary. 
+      </summary>
+      <remarks>
+        Example: If you have an alt art made by "coolartist", the base card image is named <c>cardname.png</c> while the alt image is named <c>cardnamecoolartist.png</c>.
+      </remarks>
+    </member>
+  </members>
+</doc>

@@ -4,6 +4,7 @@ using LBoL.ConfigData;
 using LBoL.Core;
 using LBoL.Core.Cards;
 using LBoL.Presentation;
+using LBoLEntitySideloader.ExtraFunc;
 using LBoLEntitySideloader.Resource;
 using LBoLEntitySideloader.TemplateGen;
 using System;
@@ -51,6 +52,9 @@ namespace LBoLEntitySideloader.Entities
         public CardConfig DefaultConfig()
         {
             var cardConfig = new CardConfig(
+
+               /// Index used to use <see cref="TemplateSequenceTable"/>, apparently
+               /// Now uses <see cref="CardIndexGenerator"/>
                Index: 0,
                Id: "",
                Order: 10,
@@ -127,14 +131,11 @@ namespace LBoLEntitySideloader.Entities
                Illustrator: null,
                SubIllustrator: new List<string>() { }
             );
-
-
             return cardConfig;
         }
 
-
         /// <summary>
-        /// Index: for index ordering in collection, library etc. Can be kept track of easily by using TemplateSequenceTable. Sideloader ensures that every index is unique although duplicate indexes are not game breaking. All modded indexes start at 12000 and can vary depending on other mods loaded.
+        /// Index: for index ordering in collection, library etc. Can be kept track of easily by using <see cref="CardIndexGenerator"/>. Sideloader ensures that every index is unique although duplicate indexes are not game breaking. All modded indexes start at 12000 and can vary depending on other mods loaded.
         /// Id: should be left blank since it's eventually set by GetId() anyway.
         /// Order: default priority for reactors/handlers. Priority is used to set order of effects which trigger at the same time, for example, TurnStarted. Priority argument on reactors/handlers can be used instead.
         /// AutoPerform: perform visual effects on cast automatically? Only one card  Expanding Border(Id:KuosanJiejie) has AutoPerform set to false.
@@ -146,7 +147,7 @@ namespace LBoLEntitySideloader.Entities
         /// "3" - unit animation. Player units have specific spine animations like "spell", "idle" (no full list yet). 3rd optional parameter is occupationTime.
         /// "4" - sfx. Name must be from SfxConfig.  3rd optional parameter is delay (sideloader only)
         /// 
-        /// GunName: visual effect when the card is played. Has to be a GunConfig Id. No way to add these just yet.
+        /// GunName: visual effect when the card is played. Has to be a GunConfig Id.
         /// GunNameBurst: different (stronger) visual effect when firepower exceed half of base dmg, card is upgraded or player is in Burst
         /// DebugLevel: is the card being developed? Should always be 0 for card to appear in a run.
         /// Revealable: can card be revealed in collection? Should most likely be false. This is a bit unintuitive but cards with Revealable false are revealed in the collection without need to find them.
@@ -156,7 +157,7 @@ namespace LBoLEntitySideloader.Entities
         /// Rarity: rarity
         /// Type: card type
         /// TargetType: what is this card targeting? TargetType.All is bugged, I think.
-        /// Colors: colours of a card, i.e., new List<ManaColor>() { ManaColor.Red, ManaColor.Blue, ManaColor.White } would make the card Red, Blue and White. The colour is important for pooling rules. In the example, the card could only be found if the player has permanent source of Red, Blue and White mana regardless of the card's cost. If the list is left empty (Colors: new List<ManaColor>() {}) the card won't have any colour, for example, Tools don't have any color. This should not be confused with ManaColor.Colorless. Card having ManaColor.Colorless colour means that the card cannot be found unless the player has source of Colorless mana i.e. Magic Mallet. Filthless World would be an example of a Colorless card. Technically, it's ok for a card to be Colorless and have some other colors like List<ManaColor>() {ManaColor.Colorless, ManaColor.Red}. This would require a source of Red and Colorless mana for the card to be pooled. ManaColor options ManaColor.Any and ManaColor.Philosophy should never be used here and will result in error used.
+        /// Colors: colours of a card, i.e., new List&lt;ManaColor&gt;() { ManaColor.Red, ManaColor.Blue, ManaColor.White } would make the card Red, Blue and White. The colour is important for pooling rules. In the example, the card could only be found if the player has permanent source of Red, Blue and White mana regardless of the card's cost. If the list is left empty (Colors: new List&lt;ManaColor&gt;() {}) the card won't have any colour, for example, Tools don't have any color. This should not be confused with ManaColor.Colorless. Card having ManaColor.Colorless colour means that the card cannot be found unless the player has source of Colorless mana i.e. Magic Mallet. Filthless World would be an example of a Colorless card. Technically, it's ok for a card to be Colorless and have some other colors like List&lt;ManaColor&gt;() {ManaColor.Colorless, ManaColor.Red}. This would require a source of Red and Colorless mana for the card to be pooled. ManaColor options ManaColor.Any and ManaColor.Philosophy should never be used here and will result in error used.
         /// IsXCost: does the card have X as mana cost option
         /// Cost: mana cost, i.e., new ManaGroup() { Any=2, Red = 1, Blue = 2 } is 2RUU. Empty list = 0 cost
         /// UpgradedCost: if upgrade changes the mana cost specify it here. If upgrade doesn't affect cost leave null

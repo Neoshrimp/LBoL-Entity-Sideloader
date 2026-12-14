@@ -145,6 +145,16 @@
         <HintPath>$(GameFolder)\LBoL_Data\Managed\YarnSpinner.dll</HintPath>
     </Reference>
   </ItemGroup>
+
+    <Target Name="CopyReferenceDocs" AfterTargets="ResolveAssemblyReferences;ResolveReferences" BeforeTargets="CoreCompile">
+        <ItemGroup>
+            <_RefWithDoc Include="@(ReferencePath)"
+                         Condition="Exists('$(MSBuildProjectDirectory)\docs\%(Filename).xml')" />
+        </ItemGroup>
+        <Copy SourceFiles="@(_RefWithDoc->'$(MSBuildProjectDirectory)\docs\%(Filename).xml')"
+              DestinationFiles="@(_RefWithDoc->'%(RootDir)%(Directory)%(Filename).xml')"
+              SkipUnchangedFiles="true" />
+    </Target>
     
     <ItemGroup>
         <Folder Include="spriteTemplates\" />
