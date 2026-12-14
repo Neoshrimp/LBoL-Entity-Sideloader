@@ -6,8 +6,9 @@ namespace LBoLEntitySideloader.ExtraFunc.GunHelpers
 {
     public static class GunNameID
     {
-        private static readonly IReadOnlyList<GunConfig> gunConfig = GunConfig.AllConfig();
-
+        private const string FallbackGun = "Instant";
+        private static GunConfig[] _cachedSource;
+        private static Dictionary<int, string> _byId;
         /// <summary>
         /// <para>
         ///To get a list of all the in-game gun IDs:
@@ -22,19 +23,25 @@ namespace LBoLEntitySideloader.ExtraFunc.GunHelpers
         /// <returns></returns>
         public static string GetGunFromId(int id)
         {
-            string gun_name = "";
-            try
+            // accessing GunConfig.AllGuns calls this. So call it here just to be safe.
+            ConfigDataManager.Initialize();
+
+            var source = GunConfig._data;
+            if (!ReferenceEquals(source, _cachedSource))
             {
-                gun_name = (from config in gunConfig
-                                where config.Id == id
-                                select config.Name).ToList()[0];
+                var map = new Dictionary<int, string>(source.Length);
+                foreach (var config in source)
+                    map[config.Id] = config.Name; // indexer, so a duplicate Id doesn't throw
+                _byId = map;
+                _cachedSource = source;
             }
-            catch
-            {
-                UnityEngine.Debug.Log("id: " + id + " doesn't exist. Check whether the ID is correct.");
-                gun_name = "Instant";
-            }                   
-            return gun_name;
+
+            if (_byId.TryGetValue(id, out var name))
+                return name;
+
+            UnityEngine.Debug.LogWarning(
+                $"[GunNameID] Gun id {id} doesn't exist; falling back to '{FallbackGun}'. Check that the ID is correct and that the mod registering it has loaded.");
+            return FallbackGun;
         }
     }
 }
