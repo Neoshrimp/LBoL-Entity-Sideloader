@@ -77,12 +77,30 @@ namespace LBoLEntitySideloader
 
             Log.LogDev()?.LogInfo($"Scanning {assembly.GetName().Name}...");
 
-            var exportedTypes = !assembly.IsDynamic ? assembly.GetExportedTypes() : assembly.GetTypes();
+            //var exportedTypes = !assembly.IsDynamic ? assembly.GetExportedTypes() : assembly.GetTypes();
+
+            Type[] exportedTypes;
+            try
+            {
+                exportedTypes = !assembly.IsDynamic ? assembly.GetExportedTypes() : assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                foreach (var le in ex.LoaderExceptions.Where(e => e != null))
+                    log.LogError($"{assembly.GetName().Name}: {le.Message}");
+                exportedTypes = ex.Types.Where(t => t != null && t.IsPublic).ToArray();
+            }
+            catch (Exception ex) // FileNotFoundException, FileLoadException, etc.
+            {
+                log.LogError($"{assembly.GetName().Name}: could not enumerate types, skipping scan: {ex.Message}");
+                return userInfo;
+            }
 
             userInfo.assembly = assembly;
 
             var foundEntityLogicForDefinitionTypes = new HashSet<Type>();
 
+            var baseTypes = new HashSet<Type>(exportedTypes.Select(t => t.BaseType).Where(b => b != null));
             foreach (var type in exportedTypes)
             {
 
@@ -137,15 +155,25 @@ namespace LBoLEntitySideloader
                             userInfo.entitiesToOverwrite.Add(type, new ModificationInfo() { attribute = overwrite });
                         }
                     }
-                    else if (BepinexPlugin.devModeConfig.Value && !type.IsSealed)
+                    else if (type.IsAbstract)
                     {
-                        Log.LogDevExtra()?.LogWarning($"(Extra logging) {assembly.GetName().Name}: {type} is subtype of {typeof(EntityDefinition).Name} but isn't sealed. Final entity templates need to be sealed.");
+                        // probable template class; nothing to report
+                    }
+                    else if (!baseTypes.Contains(type))
+                    {
+                        log.LogWarning($"{assembly.GetName().Name}: {type.Name} is a subtype of {nameof(EntityDefinition)} but is not sealed, so it will be ignored. " +
+                                       "Entity definitions must be 'public sealed'. Shared base classes (Templates) should be 'abstract' instead.");
+                    }
+                    else if (BepinexPlugin.devModeConfig.Value)
+                    {
+                        Log.LogDevExtra()?.LogWarning($"(Extra logging) {assembly.GetName().Name}: {type.Name} might be a base template class but is not abstract. Consider marking it 'abstract'.");
                     }
                     continue;
                 }
 
 
                 var facType = TypeFactoryReflection.factoryTypes.FirstOrDefault(t => type.IsSubclassOf(t));
+                
                 if (facType != null)
                 {
                     if (type.IsSealed)
@@ -184,9 +212,13 @@ namespace LBoLEntitySideloader
                             Log.LogDevExtra()?.LogWarning($"(Extra logging) {assembly.GetName().Name}: {type.Name} does not have {typeof(EntityLogic).Name} attribute despite having qualities of an entity logic type. Please add {typeof(EntityLogic).Name} attribute.");
                         }
                     }
-                    else if (BepinexPlugin.devModeConfig.Value && !type.IsSealed)
+                    else if (type.GetCustomAttribute<EntityLogic>() != null)
                     {
-                        Log.LogDevExtra()?.LogWarning($"(Extra logging) {assembly.GetName().Name}: {type} is subtype of {facType.Name} but isn't sealed. Final entity logic types need to be sealed");
+                        log.LogError($"{assembly.GetName().Name}: {type.Name} has the [{nameof(EntityLogic)}] attribute but is not sealed, so it will not be registered. Entity logic classes must be 'public sealed'.");
+                    }
+                    else if (!type.IsAbstract && baseTypes.Contains(type) && BepinexPlugin.devModeConfig.Value)
+                    {
+                        Log.LogDevExtra()?.LogWarning($"(Extra logging) {assembly.GetName().Name}: {type.Name} is a subtype of {facType.Name} that lacks the [{nameof(EntityLogic)}] attribute but is not abstract. If it is supposed to be a shared base class, consider marking it 'abstract'.");
                     }
                     continue;
                 }
@@ -484,6 +516,7 @@ namespace LBoLEntitySideloader
                     catch (Exception ex)
                     {
                         log.LogError($"Exception registering config of {entityDefinition}: {ex}");
+                        UniqueTracker.Instance.invalidRegistrations.Add(type);
                     }
                 }
 

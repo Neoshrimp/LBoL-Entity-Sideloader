@@ -24,11 +24,6 @@ namespace LBoLEntitySideloader.ExtraFunc
         internal static Assembly CurrentAssembly;
 
         public const int milx1 = (int)1E7;
-
-        private static HashSet<int> uniqueIds = new HashSet<int>();
-        public static HashSet<int> UniqueIds { get { if (uniqueIds == null) uniqueIds = new HashSet<int>(); return uniqueIds; } }
-        internal static void PromiseClearIndexSet() => EntityManager.AddPostLoadAction(() => uniqueIds = null);
-
         private static int GetOrComputeOffset(Assembly assembly)
         {
             if (!offsetPerAssembly.TryGetValue(assembly, out var offset))

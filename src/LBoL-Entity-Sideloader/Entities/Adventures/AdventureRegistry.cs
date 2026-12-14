@@ -4,6 +4,7 @@ using LBoL.Core;
 using LBoL.Core.Dialogs;
 using LBoL.Presentation;
 using LBoL.Presentation.UI;
+using LBoL.Presentation.UI.Panels;
 using LBoLEntitySideloader.Resource;
 using System;
 using System.Collections.Generic;

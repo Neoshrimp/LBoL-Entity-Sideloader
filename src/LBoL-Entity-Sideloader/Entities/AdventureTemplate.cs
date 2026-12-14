@@ -53,11 +53,11 @@ namespace LBoLEntitySideloader.Entities
         /// Loads adventure images (main event image, etc.).
         /// Return null if no custom images are needed.
         /// Example:
-        /// ```
+        /// <code>
         /// var imgs = new AdventureImages();
         /// imgs.AutoLoad(this, BepinexPlugin.embeddedSource);
         ///    return imgs;
-        /// ```
+        /// </code>
         /// Check AdventureImages for more info.
         /// </summary>
         public abstract AdventureImages LoadAdventureImages();
